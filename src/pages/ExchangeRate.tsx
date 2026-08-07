@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
 export default function ExchangeRatePage() {
-  const { rates, updatedAt, manualOverrides, isCacheFresh, effectiveRate, setRates, setManualOverride } =
+  const { updatedAt, manualOverrides, isCacheFresh, effectiveRate, setRates, setManualOverride } =
     useExchangeRateStore()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -26,7 +26,7 @@ export default function ExchangeRatePage() {
     }
   }
 
-  const currencies = ['USD', 'JPY', 'IDR'] as const
+  const currencies = ['USD', 'JPY'] as const
 
   return (
     <div className="space-y-6">
@@ -60,38 +60,41 @@ export default function ExchangeRatePage() {
             </p>
           )}
           <div className="space-y-4">
-            {currencies.map((currency) => (
-              <div key={currency} className="grid gap-2 sm:grid-cols-2 sm:items-end">
-                <div className="space-y-2">
-                  <Label htmlFor={`rate-${currency}`}>
-                    {currency} → IDR (manual override)
-                  </Label>
-                  <Input
-                    id={`rate-${currency}`}
-                    type="number"
-                    step="any"
-                    placeholder={rates[currency] != null ? `Auto: ${rates[currency].toFixed(2)}` : 'Auto: -'}
-                    value={manualOverrides[currency] ?? ''}
-                    onChange={(e) => {
-                      const v = e.target.value
-                      if (v === '') setManualOverride(currency, null)
-                      else {
-                        const num = Number(v)
-                        if (Number.isFinite(num)) setManualOverride(currency, num)
-                      }
-                    }}
-                  />
+            {currencies.map((currency) => {
+              const idrRate = currency === 'USD' ? effectiveRate('IDR') : effectiveRate(currency)
+              return (
+                <div key={currency} className="grid gap-2 sm:grid-cols-2 sm:items-end">
+                  <div className="space-y-2">
+                    <Label htmlFor={`rate-${currency}`}>
+                      {currency} → IDR (manual override)
+                    </Label>
+                    <Input
+                      id={`rate-${currency}`}
+                      type="number"
+                      step="any"
+                      placeholder={idrRate != null ? `Auto: ${idrRate.toFixed(2)}` : 'Auto: -'}
+                      value={manualOverrides[currency] ?? ''}
+                      onChange={(e) => {
+                        const v = e.target.value
+                        if (v === '') setManualOverride(currency, null)
+                        else {
+                          const num = Number(v)
+                          if (Number.isFinite(num)) setManualOverride(currency, num)
+                        }
+                      }}
+                    />
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    Kurs aktif:{' '}
+                    <span className="font-medium text-foreground">
+                      {idrRate != null
+                        ? `${currency} 1 = ${idrRate.toFixed(2)} IDR`
+                        : 'Tidak tersedia'}
+                    </span>
+                  </div>
                 </div>
-                <div className="text-sm text-muted-foreground">
-                  Kurs aktif:{' '}
-                  <span className="font-medium text-foreground">
-                    {effectiveRate(currency) != null
-                      ? `${currency} 1 = ${effectiveRate(currency)!.toFixed(2)} IDR`
-                      : 'Tidak tersedia'}
-                  </span>
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </CardContent>
       </Card>

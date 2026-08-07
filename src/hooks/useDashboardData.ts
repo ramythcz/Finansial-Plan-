@@ -33,8 +33,7 @@ export function useDashboardData(): DashboardData {
     const currency = settings.displayCurrency
     const jpy = exchange.effectiveRate('JPY') ?? 0
     const idr = exchange.effectiveRate('IDR') ?? 0
-    const usd = exchange.effectiveRate('USD') ?? 1
-    const rates = { USD: usd, JPY: jpy, IDR: idr }
+    const rates = { USD: 1, JPY: jpy, IDR: idr }
     // eslint-disable-next-line react-hooks/exhaustive-deps
 
     const convert = (amount: number, from: Currency) => {
