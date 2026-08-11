@@ -61,7 +61,14 @@ export default function ExchangeRatePage() {
           )}
           <div className="space-y-4">
             {currencies.map((currency) => {
-              const idrRate = currency === 'USD' ? effectiveRate('IDR') : effectiveRate(currency)
+              const idrRate = (() => {
+                const idr = effectiveRate('IDR')
+                if (idr == null) return null
+                if (currency === 'USD') return idr
+                const cur = effectiveRate(currency)
+                if (cur == null || cur === 0) return null
+                return idr / cur
+              })()
               return (
                 <div key={currency} className="grid gap-2 sm:grid-cols-2 sm:items-end">
                   <div className="space-y-2">

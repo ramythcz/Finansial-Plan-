@@ -5,6 +5,7 @@ import { useInitialCostStore } from '@/store/initialCostStore'
 import { useBudgetStore } from '@/store/budgetStore'
 import { useRefundStore } from '@/store/refundStore'
 import type { Currency } from '@/lib/types'
+import { convertMoney } from '@/lib/currency'
 
 export type FundStatus = 'safe' | 'moderate' | 'critical'
 
@@ -42,8 +43,8 @@ export function useDashboardData(): DashboardData {
       return (amount / anchor) * rates[currency]
     }
 
-    const personalFund = convert(settings.personalFundUSD, 'USD')
-    const parentSupport = convert(settings.parentSupportIDR, 'IDR')
+    const personalFund = convertMoney(settings.personalFund, currency, rates)
+    const parentSupport = convertMoney(settings.parentSupport, currency, rates)
     const totalFund = personalFund + parentSupport
 
     const initialCost = initialItems.reduce((acc, item) => {
@@ -69,7 +70,7 @@ export function useDashboardData(): DashboardData {
     const monthlySaving = monthlyBudget - monthlyActual
     const savingRate = monthlyBudget > 0 ? (monthlySaving / monthlyBudget) * 100 : 0
 
-    const emergencyTarget = convert(settings.emergencyTargetJPY, 'JPY')
+    const emergencyTarget = convertMoney(settings.emergencyTarget, currency, rates)
 
     let status: FundStatus = 'critical'
     if (remainingBudget > 70000) status = 'safe'

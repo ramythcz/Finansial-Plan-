@@ -66,13 +66,14 @@ export interface ExchangeRateState {
 }
 
 export interface Settings {
-  personalFundUSD: number
-  parentSupportIDR: number
-  emergencyTargetJPY: number
+  personalFund: Money
+  parentSupport: Money
+  emergencyTarget: Money
   arrivalDate: string | null
   apartment: string
   floor: string | null
   firstMextPayment: string | null
   scenario: Scenario
   displayCurrency: Currency
+  version?: number
 }

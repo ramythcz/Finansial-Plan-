@@ -161,17 +161,17 @@ export default function DashboardPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-4">
-          {(['USD', 'JPY', 'IDR'] as const).map((c) => (
-            <div key={c} className="rounded-md border px-4 py-2 text-sm">
-              <span className="font-medium">{c}</span> 1 ={' '}
-              <span>
-                {exchange.effectiveRate(c === 'USD' ? 'IDR' : c) != null
-                  ? exchange.effectiveRate(c === 'USD' ? 'IDR' : c)!.toFixed(2)
-                  : '—'}{' '}
-                IDR
-              </span>
-            </div>
-          ))}
+          {(['USD', 'JPY', 'IDR'] as const).map((c) => {
+            const idr = exchange.effectiveRate('IDR')
+            const cur = c === 'USD' ? idr : exchange.effectiveRate(c)
+            const rate = idr != null && cur != null && cur !== 0 ? (c === 'USD' ? idr : idr / cur) : null
+            return (
+              <div key={c} className="rounded-md border px-4 py-2 text-sm">
+                <span className="font-medium">{c}</span> 1 ={' '}
+                <span>{rate != null ? rate.toFixed(2) : '—'} IDR</span>
+              </div>
+            )
+          })}
         </CardContent>
       </Card>
     </div>

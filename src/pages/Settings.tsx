@@ -10,12 +10,6 @@ const currencyOptions: Currency[] = ['JPY', 'USD', 'IDR']
 export default function SettingsPage() {
   const { settings, update } = useSettingsStore()
 
-  const setNumber = (key: keyof typeof settings, value: string) => {
-    const num = value === '' ? 0 : Number(value)
-    if (!Number.isFinite(num)) return
-    update({ [key]: num } as Partial<typeof settings>)
-  }
-
   const setDate = (key: 'arrivalDate' | 'firstMextPayment', value: string) => {
     update({ [key]: value || null } as Partial<typeof settings>)
   }
@@ -35,31 +29,105 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="personal-fund">Personal Fund (USD)</Label>
-              <Input
-                id="personal-fund"
-                type="number"
-                value={settings.personalFundUSD || ''}
-                onChange={(e) => setNumber('personalFundUSD', e.target.value)}
-              />
+              <Label htmlFor="personal-fund">Personal Fund</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="personal-fund"
+                  type="number"
+                  className="flex-1"
+                  value={settings.personalFund.amount || ''}
+                  onChange={(e) =>
+                    update({
+                      personalFund: {
+                        ...settings.personalFund,
+                        amount: e.target.value === '' ? 0 : Number(e.target.value),
+                      },
+                    })
+                  }
+                />
+                <select
+                  className="w-24 rounded-md border border-input bg-transparent px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  value={settings.personalFund.currency}
+                  onChange={(e) =>
+                    update({ personalFund: { ...settings.personalFund, currency: e.target.value as Currency } })
+                  }
+                >
+                  {currencyOptions.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="parent-support">Parent Support (IDR)</Label>
-              <Input
-                id="parent-support"
-                type="number"
-                value={settings.parentSupportIDR || ''}
-                onChange={(e) => setNumber('parentSupportIDR', e.target.value)}
-              />
+              <Label htmlFor="parent-support">Parent Support</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="parent-support"
+                  type="number"
+                  className="flex-1"
+                  value={settings.parentSupport.amount || ''}
+                  onChange={(e) =>
+                    update({
+                      parentSupport: {
+                        ...settings.parentSupport,
+                        amount: e.target.value === '' ? 0 : Number(e.target.value),
+                      },
+                    })
+                  }
+                />
+                <select
+                  className="w-24 rounded-md border border-input bg-transparent px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  value={settings.parentSupport.currency}
+                  onChange={(e) =>
+                    update({ parentSupport: { ...settings.parentSupport, currency: e.target.value as Currency } })
+                  }
+                >
+                  {currencyOptions.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="emergency-target">Emergency Target (JPY)</Label>
-              <Input
-                id="emergency-target"
-                type="number"
-                value={settings.emergencyTargetJPY || ''}
-                onChange={(e) => setNumber('emergencyTargetJPY', e.target.value)}
-              />
+              <Label htmlFor="emergency-target">Emergency Target</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="emergency-target"
+                  type="number"
+                  className="flex-1"
+                  value={settings.emergencyTarget.amount || ''}
+                  onChange={(e) =>
+                    update({
+                      emergencyTarget: {
+                        ...settings.emergencyTarget,
+                        amount: e.target.value === '' ? 0 : Number(e.target.value),
+                      },
+                    })
+                  }
+                />
+                <select
+                  className="w-24 rounded-md border border-input bg-transparent px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  value={settings.emergencyTarget.currency}
+                  onChange={(e) =>
+                    update({
+                      emergencyTarget: {
+                        ...settings.emergencyTarget,
+                        currency: e.target.value as Currency,
+                      },
+                    })
+                  }
+                >
+                  {currencyOptions.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </CardContent>
         </Card>
